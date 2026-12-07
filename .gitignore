@@ -1,0 +1,33 @@
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.tfplan
+crash.log
+crash.*.log
+
+# Credenciais e arquivos sensiveis
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.kubeconfig
+kubeconfig*
+**/.ssh/
+
+# Backups
+**/backup-production/
+*.bak
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Sistema operacional
+Thumbs.db
+.DS_Store

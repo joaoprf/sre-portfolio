@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: portfolio-example
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/joaoprf/sre-portfolio.git
+    targetRevision: main
+    path: helm/sre-portfolio
+    helm:
+      releaseName: portfolio-example
+      valueFiles:
+        - values-staging.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: sre-demo
+  syncPolicy: {}
