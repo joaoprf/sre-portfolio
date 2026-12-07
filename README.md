@@ -9,13 +9,21 @@ Comecei este projeto para praticar os conceitos que venho estudando na minha tra
 ```mermaid
 flowchart TD
  A[Cliente HTTPS] --> B[Cloudflare]
- B --> C[Traefik / Ingress]
- C --> D[Service ClusterIP]
+ B --> C[Traefik: duas réplicas]
+ C --> H[Gateway HTTPS / TLS]
+ H --> I[HTTPRoute]
+ I --> D[Service ClusterIP]
  D --> E[Pod NGINX 1]
  D --> F[Pod NGINX 2]
 ```
 
-O cluster usa K3s. A aplicação tem duas réplicas, readiness e liveness probes, requests e limits de CPU e memória. O Ingress encaminha o tráfego HTTPS ao Service.
+O cluster usa K3s. A aplicação tem duas réplicas, readiness e liveness probes, requests e limits de CPU e memória. Desde 07/12/2026, o Gateway HTTPS termina TLS e a HTTPRoute encaminha o tráfego ao Service. O cluster é de nó único.
+
+## Evolução do roteamento — 07/12/2026
+
+Migrei de Ingress para Gateway API em etapas: duas réplicas do Traefik, providers em paralelo, rota de teste por header, HTTPRoute definitiva via Helm e ArgoCD, transferência de prioridade e retirada controlada do Ingress. Nenhuma falha HTTPS foi observada no monitoramento; o HTTP inicialmente retornou 522 e foi corrigido com redirecionamento 301 na Cloudflare.
+
+[Estudo de caso: arquitetura antes/depois, decisões, evidências e rollback](docs/gateway-api-migration.md).
 
 ## Entrega contínua
 
@@ -43,6 +51,7 @@ Em 06/12/2026 validei a imagem atualizada, duas réplicas prontas e a nova pági
 | [.github/workflows/ci.yml](.github/workflows/ci.yml) | CI de demonstração: build e teste HTTP, sem deploy |
 | [examples/ci/](examples/ci/) | Exemplo do pipeline de produção, inativo |
 | [examples/argocd/](examples/argocd/) | Exemplo de Application, sem sincronização automática |
+| [docs/gateway-api-migration.md](docs/gateway-api-migration.md) | Estudo de caso da migração de Ingress para Gateway API |
 | [docs/troubleshooting.md](docs/troubleshooting.md) | Falhas que investiguei durante o laboratório |
 
 Os exemplos públicos são separados da infraestrutura real. Os values usam NGINX como imagem de demonstração e domínio reservado para exemplos. O repositório privado continua sendo a fonte de verdade da produção.
@@ -65,7 +74,7 @@ helm template portfolio-demo helm/sre-portfolio -f helm/sre-portfolio/values-pro
 
 ## Estudos e próximos passos
 
-Já pratiquei Docker, Kubernetes, networking, Linux, Terraform (providers, state, workspaces e drift), Helm, GitHub Actions e ArgoCD. Os arquivos Terraform do laboratório permanecem fora desta publicação.
+Já pratiquei Docker, Kubernetes, networking, Linux, Terraform (providers, state, workspaces e drift), Helm, GitHub Actions, ArgoCD e Gateway API. Os arquivos Terraform do laboratório permanecem fora desta publicação.
 
 Quero aprofundar observabilidade com Prometheus, Grafana, Loki e alertas, além de Service Mesh com Istio Ambient.
 
