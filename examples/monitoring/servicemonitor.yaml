@@ -1,0 +1,18 @@
+# Exemplo: depende de um Service com estes labels e porta nomeada metrics.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: demo-traefik
+  namespace: example-monitoring
+  labels:
+    release: demo-monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - example-ingress
+  selector:
+    matchLabels:
+      app: demo-traefik-metrics
+  endpoints:
+    - port: metrics
+      interval: 30s
