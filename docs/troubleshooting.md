@@ -38,3 +38,22 @@ A consulta de logs usando o seletor da release incluía um pod de teste Helm já
 **Validação.** Repeti a consulta de cabeçalhos com um parâmetro novo. Recebi HTTP 200, `Content-Type: image/x-icon` e `CF-Cache-Status: MISS`. Esse teste verificou o recurso novo, não a expiração de todas as cópias antigas em cache.
 
 **Como evitar regressão.** O teste da página inicial não cobre arquivos referenciados no HTML. Um próximo passo é testar também o status e o tipo de conteúdo do favicon na imagem antes da publicação.
+
+
+## Instalação do monitoramento: comparação GitOps e CRDs
+
+**Sintoma:** a aplicação de monitoramento apresentou erro de comparação da fonte Git. A referência HTTPS não correspondia à configuração SSH do repositório no Argo CD. Alinhei a referência à configuração existente e voltei a verificar a comparação.
+
+**Segundo problema:** a aplicação de CRDs do Prometheus Operator falhou devido ao limite de 262144 bytes de anotações. O client-side apply adicionava a configuração completa à anotação de última aplicação. Configurei `ServerSideApply=true` na Application, mantendo a instalação declarativa.
+
+**Terceiro problema:** o operador iniciou antes de as CRDs estarem disponíveis e não reconciliou os recursos esperados de Prometheus e Alertmanager. Consultei os logs, confirmei que as CRDs estavam Established e reiniciei o operador de forma controlada. Os StatefulSets foram criados e a aplicação voltou a ficar saudável.
+
+Exemplos de diagnóstico somente leitura:
+
+```bash
+kubectl get crd
+kubectl get deployments,statefulsets,pods -n monitoring
+kubectl get applications -n argocd
+```
+
+**Aprendizado:** distinguir erro de acesso à fonte, falha de aplicação de manifests e falha de reconciliação do controlador. Não reiniciar componentes antes de verificar os pré-requisitos e os logs. O ajuste de sincronização foi versionado no Git.
