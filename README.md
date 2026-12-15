@@ -4,6 +4,14 @@
 
 Comecei este projeto para praticar os conceitos que venho estudando na minha transição para SRE. O próprio portfólio roda em Kubernetes e foi o ambiente que usei para testar a entrega de novas versões, investigar falhas e trabalhar com GitOps.
 
+## Como acompanho a produção
+
+Montei quatro dashboards no Grafana, com **40 painéis** alimentados pelo Prometheus. Eles respondem a perguntas diferentes: o cluster tem recursos? As réplicas estão prontas? Que respostas o Traefik entrega? O endereço público responde por HTTPS?
+
+Um exemplo: as duas réplicas estavam prontas, mas o navegador recebia **404 ao pedir o favicon**. Cruzei as métricas do Traefik com os logs do NGINX, corrigi a imagem e validei o retorno HTTP 200 após o rollout.
+
+[Arquitetura de observabilidade, dashboards e consultas PromQL](docs/observabilidade.md) · [Investigação do favicon](docs/troubleshooting.md#favicon)
+
 ## Arquitetura em produção
 
 ```mermaid
@@ -76,5 +84,5 @@ helm template portfolio-demo helm/sre-portfolio -f helm/sre-portfolio/values-pro
 
 Já pratiquei Docker, Kubernetes, networking, Linux, Terraform (providers, state, workspaces e drift), Helm, GitHub Actions, ArgoCD e Gateway API. Os arquivos Terraform do laboratório permanecem fora desta publicação.
 
-Quero aprofundar observabilidade com Prometheus, Grafana, Loki e alertas, além de Service Mesh com Istio Ambient.
+Já uso Prometheus, Grafana e Blackbox Exporter em produção. Os próximos passos são publicar indicadores resumidos no site, testar notificações de ponta a ponta, centralizar logs com Loki e estudar Service Mesh com Istio Ambient.
 

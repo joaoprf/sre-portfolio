@@ -25,3 +25,16 @@ kubectl get deployment portfolio-sre-portfolio -n sre-lab -o jsonpath='{.spec.te
 
 A consulta de logs usando o seletor da release incluía um pod de teste Helm já concluído, cujo container era diferente. Filtrei os pods Running e consultei os logs dos containers da aplicação. Assim confirmei as requisições HTTP atendidas pelas duas réplicas.
 
+<a id="favicon"></a>
+
+## HTTP 404 no favicon com a página principal disponível
+
+**14/12/2026 · Detecção.** Depois de integrar o Traefik ao Grafana, vi quase 50% de respostas 4xx em uma janela com apenas duas requisições estimadas. Antes de interpretar o percentual como uma falha ampla, conferi o volume e os códigos HTTP. Com mais tráfego, o painel passou a indicar cerca de 33 requisições e 3,11% de 4xx. A queda percentual, sozinha, não demonstrava uma correção.
+
+**Diagnóstico.** A página principal, o Service e as duas réplicas responderam com 200 nos testes. Nos logs de acesso do NGINX, encontrei `GET /favicon.ico` com 404. Uma consulta ao recurso com parâmetro único também retornou 404 e `CF-Cache-Status: MISS`. Isso confirmou o problema nesse caminho, mas não explica todos os 404 históricos. O Grafana tornou o erro visível; não há evidência de que o tenha causado.
+
+**Correção.** Adicionei o ícone à imagem de produção pelo Dockerfile e referenciei `/favicon.ico?v=1` no HTML. Após a publicação da imagem, conferi a tag no Deployment, as duas novas réplicas prontas e a conclusão do rollout. A aplicação voltou a aparecer como `Synced` e `Healthy` no Argo CD.
+
+**Validação.** Repeti a consulta de cabeçalhos com um parâmetro novo. Recebi HTTP 200, `Content-Type: image/x-icon` e `CF-Cache-Status: MISS`. Esse teste verificou o recurso novo, não a expiração de todas as cópias antigas em cache.
+
+**Como evitar regressão.** O teste da página inicial não cobre arquivos referenciados no HTML. Um próximo passo é testar também o status e o tipo de conteúdo do favicon na imagem antes da publicação.
