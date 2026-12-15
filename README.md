@@ -1,12 +1,14 @@
 # SRE Journey | João Pedro Ruas Ferreira
 
-[Portfólio em produção](https://joaoruas.dev)
+[Portfólio em produção](https://joaoruas.dev) · [Saúde do site](https://joaoruas.dev/#saude) · [Investigações](docs/troubleshooting.md)
 
 Comecei este projeto para praticar os conceitos que venho estudando na minha transição para SRE. O próprio portfólio roda em Kubernetes e foi o ambiente que usei para testar a entrega de novas versões, investigar falhas e trabalhar com GitOps.
 
 ## Como acompanho a produção
 
 Montei quatro dashboards no Grafana, com **40 painéis** alimentados pelo Prometheus. Eles respondem a perguntas diferentes: o cluster tem recursos? As réplicas estão prontas? Que respostas o Traefik entrega? O endereço público responde por HTTPS?
+
+Na seção **Saúde do site**, publico o resultado do último teste HTTPS, a taxa de sucesso das amostras em 24 h e 7 dias, a duração do teste, o histórico por hora e a validade do certificado público. Esses indicadores não são um SLO: ainda não defini uma meta nem um orçamento de erro.
 
 Um exemplo: as duas réplicas estavam prontas, mas o navegador recebia **404 ao pedir o favicon**. Cruzei as métricas do Traefik com os logs do NGINX, corrigi a imagem e validei o retorno HTTP 200 após o rollout.
 
@@ -21,15 +23,15 @@ flowchart TD
  C --> H[Gateway HTTPS / TLS]
  H --> I[HTTPRoute]
  I --> D[Service ClusterIP]
- D --> E[Pod NGINX 1]
- D --> F[Pod NGINX 2]
+ D --> E[Pod 1: NGINX + Python]
+ D --> F[Pod 2: NGINX + Python]
 ```
 
 O cluster usa K3s. A aplicação tem duas réplicas, readiness e liveness probes, requests e limits de CPU e memória. Desde 07/12/2026, o Gateway HTTPS termina TLS e a HTTPRoute encaminha o tráfego ao Service. O cluster é de nó único.
 
 ## Evolução do roteamento — 07/12/2026
 
-Migrei de Ingress para Gateway API em etapas: duas réplicas do Traefik, providers em paralelo, rota de teste por header, HTTPRoute definitiva via Helm e ArgoCD, transferência de prioridade e retirada controlada do Ingress. Nenhuma falha HTTPS foi observada no monitoramento; o HTTP inicialmente retornou 522 e foi corrigido com redirecionamento 301 na Cloudflare.
+Migrei de Ingress para Gateway API em etapas: duas réplicas do Traefik, providers em paralelo, rota de teste por header, HTTPRoute definitiva via Helm e Argo CD, transferência de prioridade e retirada controlada do Ingress. Nenhuma falha HTTPS foi observada no monitoramento; o HTTP inicialmente retornou 522 e foi corrigido com redirecionamento 301 na Cloudflare.
 
 [Estudo de caso: arquitetura antes/depois, decisões, evidências e rollback](docs/gateway-api-migration.md).
 
@@ -41,20 +43,20 @@ flowchart TD
  B --> C[Docker build e teste HTTP]
  C --> D[GHCR: imagem com SHA]
  D --> E[Atualização do Helm Values no Git]
- E --> F[ArgoCD Auto-Sync]
+ E --> F[Argo CD Auto-Sync]
  F --> G[Deployment Kubernetes]
 ```
 
-O GitHub Actions constrói a imagem, testa o container e publica no registry com a tag do commit. Em seguida, atualiza a configuração desejada. O ArgoCD monitora a branch main e aplica a versão ao cluster. Self-heal está habilitado e prune permanece desabilitado.
+O GitHub Actions constrói a imagem, testa o container e publica no registry com a tag do commit. Em seguida, atualiza a configuração desejada. O Argo CD monitora a branch main e aplica a versão ao cluster. Self-heal está habilitado e prune permanece desabilitado.
 
-Em 06/12/2026 validei a imagem atualizada, duas réplicas prontas e a nova página em produção.
+Em 14/12/2026 validei o rollout com duas réplicas. Cada pod estava `2/2 Running`: um container NGINX e um sidecar Python. Conferi o [JSON público](https://joaoruas.dev/live/status.json) e comparei os valores com os exibidos na página.
 
 ## Código e exemplos
 
 | Caminho | Conteúdo |
 |---|---|
 | [Dockerfile](Dockerfile) | Imagem NGINX para o site |
-| [site/](site/) | Código HTML e CSS |
+| [site/](site/) | Demonstração HTML e CSS com link para os indicadores reais |
 | [helm/](helm/) | Chart e configuração de staging e produção adaptada |
 | [.github/workflows/ci.yml](.github/workflows/ci.yml) | CI de demonstração: build e teste HTTP, sem deploy |
 | [examples/ci/](examples/ci/) | Exemplo do pipeline de produção, inativo |
@@ -71,7 +73,7 @@ docker build -t portfolio-demo:local .
 docker run --rm -p 127.0.0.1:8080:80 portfolio-demo:local
 ```
 
-Acesse http://localhost:8080.
+Acesse http://localhost:8080. A demonstração local não inclui o sidecar nem simula medições. O diagrama acima descreve o ambiente de produção.
 
 Para validar os manifests sem alterar o cluster:
 
@@ -82,7 +84,7 @@ helm template portfolio-demo helm/sre-portfolio -f helm/sre-portfolio/values-pro
 
 ## Estudos e próximos passos
 
-Já pratiquei Docker, Kubernetes, networking, Linux, Terraform (providers, state, workspaces e drift), Helm, GitHub Actions, ArgoCD e Gateway API. Os arquivos Terraform do laboratório permanecem fora desta publicação.
+Já pratiquei Docker, Kubernetes, networking, Linux, Terraform (providers, state, workspaces e drift), Helm, GitHub Actions, Argo CD e Gateway API. Os arquivos Terraform do laboratório permanecem fora desta publicação.
 
-Já uso Prometheus, Grafana e Blackbox Exporter em produção. Os próximos passos são publicar indicadores resumidos no site, testar notificações de ponta a ponta, centralizar logs com Loki e estudar Service Mesh com Istio Ambient.
+Já uso Prometheus, Grafana e Blackbox Exporter em produção. Os próximos passos são definir SLIs e SLOs, testar notificações de ponta a ponta, centralizar logs com Loki e estudar Service Mesh com Istio Ambient.
 

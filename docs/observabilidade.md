@@ -35,6 +35,21 @@ Organizei os quatro dashboards em uma playlist no Grafana para acompanhamento ro
 - **Sincronização:** na entrega do quarto dashboard, a aplicação de monitoramento ficou `Healthy` e `OutOfSync`: os recursos existentes estavam saudáveis, mas faltava o novo ConfigMap. Sincronizei manualmente e depois habilitei Auto Sync e self-heal, mantendo prune desabilitado. Confirmei a política no cluster; o teste com uma nova alteração ainda está pendente.
 - **Teste sintético:** uma aplicação separada do Argo CD instala o Blackbox Exporter via Helm. O recurso Probe usa um módulo que segue redirecionamentos e exige HTTPS e resposta final 200. O exporter permanece interno.
 
+## Como os indicadores chegam ao site
+
+Cada réplica tem dois containers. O sidecar Python consulta a API interna do Prometheus com consultas PromQL fixas, sem aceitar consultas de visitantes. A cada ciclo, grava o resumo em um arquivo temporário e o substitui de forma atômica em um volume `emptyDir`. O NGINX monta esse volume somente para leitura e serve [o JSON resumido](https://joaoruas.dev/live/status.json). O navegador atualiza a [seção de saúde](https://joaoruas.dev/#saude) a cada minuto. Não é necessário abrir o Grafana ou a API do Prometheus ao público.
+
+| Campo | Interpretação |
+|---|---|
+| `at`, `ok` | Horário Unix e resultado do último teste da página inicial |
+| `ms`, `days` | Duração do teste bem-sucedido e dias até o vencimento TLS |
+| `day`, `week` | Fração de sucesso nas amostras disponíveis em 24 h e 7 dias |
+| `hours` | 24 janelas de uma hora; `null` indica ausência de amostras |
+
+**Validação do rollout.** Em 14/12/2026, os dois pods tinham os dois containers prontos. A consulta ao JSON retornou cerca de 60,6 ms e 81,08 dias; a página exibiu 61 ms e 81,1 dias. Só o último bloco horário tinha dados. Os dois indicadores mostravam 100% das amostras disponíveis, não sete dias completos de operação.
+
+**Falhas e limites.** Se a última amostra tem mais de três minutos, a página indica dados desatualizados. Se o arquivo não pode ser lido, indica dados indisponíveis. Nenhum desses estados é tratado como falha HTTPS. Cada réplica gera seu próprio resumo, então duas respostas consecutivas podem ter horários ligeiramente diferentes. Como o painel está no próprio site, ele não substitui uma página de status independente.
+
 ## Consultas que uso no diagnóstico
 
 **A coleta está funcionando nas duas réplicas do Traefik?**
