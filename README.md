@@ -100,7 +100,7 @@ Evolução contínua em engenharia de confiabilidade, automação, observabilida
 | 2 | Loki: centralização e correlação de logs |
 | 3 | Kagent: agentes de IA para diagnóstico de Kubernetes, com permissões restritas |
 | 4 | Service Mesh: Istio Ambient, identidade, mTLS e políticas |
-| 5 | Kubernetes avançado: escalabilidade e troubleshooting |
+| 5 | Kubernetes: escalabilidade e troubleshooting |
 
 
 
