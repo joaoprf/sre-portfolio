@@ -62,6 +62,7 @@ Em 14/12/2026 validei o rollout com duas réplicas. Cada pod estava `2/2 Running
 | [examples/ci/](examples/ci/) | Exemplo do pipeline de produção, inativo |
 | [examples/argocd/](examples/argocd/) | Exemplo de Application, sem sincronização automática |
 | [docs/gateway-api-migration.md](docs/gateway-api-migration.md) | Estudo de caso da migração de Ingress para Gateway API |
+| [examples/monitoring/](examples/monitoring/) | Exemplos sanitizados de Probe, ServiceMonitor e sidecar Python |
 | [docs/observabilidade.md](docs/observabilidade.md) | Arquitetura de monitoramento, dashboards e PromQL |
 | [docs/troubleshooting.md](docs/troubleshooting.md) | Falhas que investiguei durante o laboratório |
 
