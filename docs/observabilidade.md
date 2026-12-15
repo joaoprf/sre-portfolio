@@ -91,3 +91,7 @@ Na validação inicial, observei HTTP 200 e cerca de 81 dias restantes. É a cad
 O cluster tem um único nó. Duas réplicas não protegem contra perda desse nó. O teste acessa o endereço público, mas parte do próprio cluster: uma queda da VPS pode interromper também a coleta. Para detectar esse cenário de forma independente, preciso de uma verificação externa.
 
 Configurei retenção de até 7 dias, limitada também a 8 GB. Não uso esse histórico para afirmar disponibilidade mensal. Os dashboards administrativos e os dados brutos permanecem privados.
+
+## Exemplos públicos
+
+Veja [examples/monitoring/](../examples/monitoring/) para exemplos adaptados de coleta e publicação de métricas. As capturas sanitizadas dos dashboards ainda serão adicionadas quando as imagens reais estiverem disponíveis.
