@@ -102,5 +102,5 @@ Evolução contínua em engenharia de confiabilidade, automação, observabilida
 | 4 | Service Mesh: Istio Ambient, identidade, mTLS e políticas |
 | 5 | Kubernetes avançado: escalabilidade e troubleshooting |
 
-Terraform avançado, segurança, Azure, monitoramento externo e alertas de burn rate permanecem no roteiro de aprofundamento. Esses itens são planejados, não implementações concluídas.
+
 
