@@ -1,0 +1,19 @@
+# Exemplo ilustrativo: requer Prometheus Operator e exporter instalados.
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: demo-https
+  namespace: example-monitoring
+  labels:
+    release: demo-monitoring
+spec:
+  jobName: demo-https
+  interval: 30s
+  scrapeTimeout: 10s
+  module: demo_https
+  prober:
+    url: demo-blackbox.example-monitoring.svc:9115
+  targets:
+    staticConfig:
+      static:
+        - https://example.com/
