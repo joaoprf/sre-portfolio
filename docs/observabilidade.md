@@ -17,7 +17,7 @@ flowchart LR
   G[Grafana] -->|PromQL| P
 ```
 
-## Quatro dashboards, dez painéis em cada
+## Quatro dashboards
 
 | Dashboard | O que acompanho | Como uso na investigação |
 |---|---|---|
@@ -34,6 +34,8 @@ Organizei os quatro dashboards em uma playlist no Grafana para acompanhamento ro
 - **Dashboards:** o Kustomize gera ConfigMaps a partir dos arquivos JSON. O Argo CD aplica os recursos e o Grafana carrega os dashboards sem importação manual.
 - **Sincronização:** na entrega do quarto dashboard, a aplicação de monitoramento ficou `Healthy` e `OutOfSync`: os recursos existentes estavam saudáveis, mas faltava o novo ConfigMap. Sincronizei manualmente e depois habilitei Auto Sync e self-heal, mantendo prune desabilitado. Confirmei a política no cluster; o teste com uma nova alteração ainda está pendente.
 - **Teste sintético:** uma aplicação separada do Argo CD instala o Blackbox Exporter via Helm. O recurso Probe usa um módulo que segue redirecionamentos e exige HTTPS e resposta final 200. O exporter permanece interno.
+
+A instalação também exigiu ajustes na fonte Git, aplicação de CRDs e reconciliação do operador. Veja o [registro de troubleshooting](troubleshooting.md#instalação-do-monitoramento-comparação-gitops-e-crds).
 
 ## Como os indicadores chegam ao site
 
