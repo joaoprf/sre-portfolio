@@ -1,0 +1,15 @@
+# Exemplo ilustrativo para o chart prometheus-blackbox-exporter.
+fullnameOverride: demo-blackbox
+service:
+  type: ClusterIP
+  port: 9115
+config:
+  modules:
+    demo_https:
+      prober: http
+      timeout: 5s
+      http:
+        preferred_ip_protocol: ip4
+        follow_redirects: true
+        fail_if_not_ssl: true
+        valid_status_codes: [200]
