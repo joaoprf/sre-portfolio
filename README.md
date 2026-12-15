@@ -8,7 +8,7 @@ Comecei este projeto para praticar os conceitos que venho estudando na minha tra
 
 Montei quatro dashboards no Grafana, com **40 painéis** alimentados pelo Prometheus. Eles respondem a perguntas diferentes: o cluster tem recursos? As réplicas estão prontas? Que respostas o Traefik entrega? O endereço público responde por HTTPS?
 
-Na seção **Saúde do site**, publico o resultado do último teste HTTPS, a taxa de sucesso das amostras em 24 h e 7 dias, a duração do teste, o histórico por hora e a validade do certificado público. Esses indicadores não são um SLO: ainda não defini uma meta nem um orçamento de erro.
+Na seção **Saúde do site**, publico o resultado do último teste HTTPS, a taxa de sucesso das amostras em 24 h e 7 dias, a duração do teste, o histórico por hora e a validade do certificado público. Esses indicadores descrevem as amostras observadas; não representam um SLO formal deste portfólio.
 
 Um exemplo: as duas réplicas estavam prontas, mas o navegador recebia **404 ao pedir o favicon**. Cruzei as métricas do Traefik com os logs do NGINX, corrigi a imagem e validei o retorno HTTP 200 após o rollout.
 
@@ -62,6 +62,7 @@ Em 14/12/2026 validei o rollout com duas réplicas. Cada pod estava `2/2 Running
 | [examples/ci/](examples/ci/) | Exemplo do pipeline de produção, inativo |
 | [examples/argocd/](examples/argocd/) | Exemplo de Application, sem sincronização automática |
 | [docs/gateway-api-migration.md](docs/gateway-api-migration.md) | Estudo de caso da migração de Ingress para Gateway API |
+| [docs/observabilidade.md](docs/observabilidade.md) | Arquitetura de monitoramento, dashboards e PromQL |
 | [docs/troubleshooting.md](docs/troubleshooting.md) | Falhas que investiguei durante o laboratório |
 
 Os exemplos públicos são separados da infraestrutura real. Os values usam NGINX como imagem de demonstração e domínio reservado para exemplos. O repositório privado continua sendo a fonte de verdade da produção.
@@ -86,5 +87,19 @@ helm template portfolio-demo helm/sre-portfolio -f helm/sre-portfolio/values-pro
 
 Já pratiquei Docker, Kubernetes, networking, Linux, Terraform (providers, state, workspaces e drift), Helm, GitHub Actions, Argo CD e Gateway API. Os arquivos Terraform do laboratório permanecem fora desta publicação.
 
-Já uso Prometheus, Grafana e Blackbox Exporter em produção. Os próximos passos são definir SLIs e SLOs, testar notificações de ponta a ponta, centralizar logs com Loki e estudar Service Mesh com Istio Ambient.
+Já uso Prometheus, Grafana e Blackbox Exporter no portfólio e tenho experiência intermediária com SLI, SLO e Error Budget.
+
+### Confiabilidade em produção
+
+Evolução contínua em engenharia de confiabilidade, automação, observabilidade e infraestrutura cloud-native.
+
+| Prioridade | Próximo passo |
+|---|---|
+| 1 | Alertmanager: regras, roteamento e notificações de ponta a ponta |
+| 2 | Loki: centralização e correlação de logs |
+| 3 | Kagent: agentes de IA para diagnóstico de Kubernetes, com permissões restritas |
+| 4 | Service Mesh: Istio Ambient, identidade, mTLS e políticas |
+| 5 | Kubernetes avançado: escalabilidade e troubleshooting |
+
+Terraform avançado, segurança, Azure, monitoramento externo e alertas de burn rate permanecem no roteiro de aprofundamento. Esses itens são planejados, não implementações concluídas.
 
